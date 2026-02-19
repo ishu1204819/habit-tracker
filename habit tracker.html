@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Habit Tracker with Heatmap</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      color: white;
+
+      /* Gradient Background */
+      background: linear-gradient(135deg, #1a1a40, #3a0ca3, #4361ee);
+      
+      /* Subtle dot pattern */
+      background-image: radial-gradient(rgba(255,255,255,0.08) 1px, transparent 1px),
+                        linear-gradient(135deg, #1a1a40, #3a0ca3, #4361ee);
+      background-size: 25px 25px, cover;
+    }
+
+    h1 {
+      margin-bottom: 5px;
+    }
+
+    input {
+      padding: 8px;
+      border-radius: 8px;
+      border: none;
+      width: 200px;
+    }
+
+    button {
+      padding: 8px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #00b4d8;
+      color: white;
+      margin: 5px;
+    }
+
+    button:hover {
+      background: #0096c7;
+    }
+
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      max-width: 500px;
+      margin: 20px auto;
+    }
+
+    .day {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(4px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 14px;
+    }
+
+    .day:hover {
+      transform: scale(1.1);
+    }
+
+    .level-0 { background: rgba(255,255,255,0.08); }
+    .level-1 { background: #2ec4b6; }
+    .level-2 { background: #00b4d8; }
+    .level-3 { background: #4361ee; }
+    .level-4 { background: #7209b7; }
+
+  </style>
+</head>
+<body>
+
+<h1>🔥 Habit Tracker</h1>
+
+<input type="text" id="habitInput" placeholder="Enter Habit Name">
+<button onclick="saveHabit()">Save Habit</button>
+
+<h3 id="habitTitle"></h3>
+<h3 id="monthYear"></h3>
+
+<div>
+  <button onclick="changeMonth(-1)">⬅ Prev</button>
+  <button onclick="changeMonth(1)">Next ➡</button>
+</div>
+
+<div class="calendar" id="calendar"></div>
+
+<script>
+
+let currentDate = new Date();
+let habitData = JSON.parse(localStorage.getItem("habitData")) || {};
+let habitName = localStorage.getItem("habitName") || "";
+
+document.getElementById("habitTitle").innerText = habitName;
+
+function saveHabit() {
+  habitName = document.getElementById("habitInput").value;
+  localStorage.setItem("habitName", habitName);
+  document.getElementById("habitTitle").innerText = habitName;
+}
+
+function renderCalendar() {
+  const calendar = document.getElementById("calendar");
+  const monthYear = document.getElementById("monthYear");
+  calendar.innerHTML = "";
+
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+
+  monthYear.innerText = currentDate.toLocaleString("default", { month: "long", year: "numeric" });
+
+  const firstDay = new Date(year, month, 1).getDay();
+  const totalDays = new Date(year, month + 1, 0).getDate();
+
+  for (let i = 0; i < firstDay; i++) {
+    calendar.innerHTML += `<div></div>`;
+  }
+
+  for (let day = 1; day <= totalDays; day++) {
+    const key = `${habitName}-${year}-${month+1}-${day}`;
+    const count = habitData[key] || 0;
+    const level = Math.min(count, 4);
+
+    const dayDiv = document.createElement("div");
+    dayDiv.className = `day level-${level}`;
+    dayDiv.innerText = day;
+
+    dayDiv.onclick = () => {
+      if (!habitName) {
+        alert("Please enter habit name first!");
+        return;
+      }
+
+      habitData[key] = (habitData[key] || 0) + 1;
+      localStorage.setItem("habitData", JSON.stringify(habitData));
+      renderCalendar();
+    };
+
+    calendar.appendChild(dayDiv);
+  }
+}
+
+function changeMonth(step) {
+  currentDate.setMonth(currentDate.getMonth() + step);
+  renderCalendar();
+}
+
+renderCalendar();
+
+</script>
+
+</body>
+</html>
